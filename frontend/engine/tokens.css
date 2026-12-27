@@ -1,0 +1,28 @@
+:root {
+  --bg: #FAFCF9;
+  --bg-front: #FAFCF9;
+  --bg-end: #394253;
+  --panel: #EFF2EE;
+  --text: #394253;
+  --text-muted: #63686B;
+  --text-inverse: #FAFCF9;
+  --accent: #535554;
+  --accent-end: #FAFCF9;
+  --chip-sage: #DDE8E3;
+  --chip-rose: #F2E1DF;
+  --rule: #D4DBD6;
+  --letterbox: #EFF2EE;
+  --focus: #394253;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+  --fs-title: 96px;
+  --fs-h2: 56px;
+  --fs-body: 32px;
+  --fs-small: 24px;
+  --radius: 2px;
+}
+
+.slide[data-type="end"] {
+  --focus: var(--accent-end);
+}

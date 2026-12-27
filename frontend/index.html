@@ -1,34 +1,441 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>From Data Points to a Law</title>
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/blocks.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algorithm Time-Complexity Estimation Using Power Curve Fitting</title>
+  <link rel="stylesheet" href="engine/tokens.css">
+  <link rel="stylesheet" href="engine/stage.css">
+  <link rel="stylesheet" href="engine/layouts.css">
+  <link rel="stylesheet" href="engine/print.css" media="print">
 </head>
-<body data-theme="ink">
-<header class="topbar">
-  <span class="brand">curve<b>fit</b></span>
-  <nav id="nav" aria-label="Sections"></nav>
-  <div class="progress"><i id="bar"></i></div>
-</header>
-<main id="app"></main>
+<body>
+<main id="viewport" role="region" aria-label="Slide deck">
+  <div id="stage">
 
-<!-- core -->
-<script src="js/core.js"></script>
-<script src="js/data.js"></script>
-<!-- blocks: each file registers one block; order is set in js/main.js -->
-<script src="js/blocks/hero.js"></script>
-<script src="js/blocks/pipeline.js"></script>
-<script src="js/blocks/tools.js"></script>
-<script src="js/blocks/interp.js"></script>
-<script src="js/blocks/squares.js"></script>
-<script src="js/blocks/whylog.js"></script>
-<script src="js/blocks/derive.js"></script>
-<script src="js/blocks/graphs.js"></script>
-<script src="js/blocks/code.js"></script>
-<script src="js/blocks/extras.js"></script>
-<script src="js/main.js"></script>
+    <!-- SLIDE 1: TITLE SLIDE (center-aligned, heading higher, bold Power Curve Fitting, name centered above footer) -->
+    <section class="slide" data-type="front" data-align="center" data-pad="normal" style="justify-content: space-between; text-align: center; gap: 28px;">
+      <div class="stack" style="gap: 26px; max-width: 1560px; margin: 28px auto 0; align-items: center; text-align: center;">
+        <h1 style="font-size: 74px; line-height: 1.08; letter-spacing: -0.025em; font-weight: 700; color: var(--accent);">
+          Algorithm Time-Complexity Estimation Using <strong style="font-weight: 900;">Power Curve Fitting</strong>
+        </h1>
+        <p style="font-size: 38px; line-height: 1.3; color: var(--text);">
+          Power Curve Fitting
+        </p>
+        <p style="font-size: 32px; line-height: 1.35; color: var(--text);">
+          Empirical Complexity Analysis &middot; Linux perf stat
+        </p>
+        <p style="font-size: 30px; line-height: 1.42; max-width: 1320px; color: var(--text);">
+          Recovering asymptotic growth exponents b from noisy sorting timings using log-linear OLS regression on T(n) = a&middot;n<sup>b</sup>.
+        </p>
+      </div>
+
+      <div class="stack" style="gap: 18px; width: 100%; align-items: center; text-align: center;">
+        <p style="font-size: 34px; font-weight: 700; color: var(--text);">Dibya</p>
+        <div style="border-top: 1px solid var(--rule); padding-top: 18px; width: 100%; text-align: center;">
+          <p style="font-size: 26px; color: var(--text);">USN: 1at25i026 &middot; DSA-3 &middot; 3rd Semester Activity Presentation</p>
+        </div>
+      </div>
+      <aside class="notes">Introduce yourself (Dibya, USN 1at25i026). State the core goal: estimating empirical Big-O exponents for Bubble, Merge, and Selection Sort using power curve fitting on real Linux perf stat measurements.</aside>
+    </section>
+
+    <!-- SLIDE 2: POWER CURVE FITTING (INTERPOLATION, CUBIC SPLINE, LINEAR FIT) -->
+    <section class="slide" data-type="content" data-pad="tight" style="gap: 28px;">
+      <h2 style="font-size: 58px; color: var(--accent);">Splines, Interpolation &amp; Power Curve Fitting</h2>
+
+      <div class="grid-3 fill" style="gap: 36px;">
+        <div class="card stack" style="gap: 16px;">
+          <p style="font-size: 32px; font-weight: 700; color: var(--accent);">Interpolation</p>
+          <div class="plate-frame" style="flex: 0 0 430px;">
+            <img src="assets/interpolation.gif" alt="Animated polynomial interpolation passing through every point">
+          </div>
+          <p style="font-size: 26px; line-height: 1.4; color: var(--text);">
+            Forces a single function through every sampled data point with zero residual error. It works well for exact, noise-free tables, but high-degree polynomials oscillate sharply between points and overfit random operating system jitter inside timing benchmarks.
+          </p>
+          <p style="font-size: 22px; color: var(--text); margin-top: auto;">
+            <a href="https://en.wikipedia.org/wiki/Interpolation" target="_blank" rel="noopener" style="color: var(--text);">Wikipedia &middot; Interpolation</a>
+          </p>
+        </div>
+
+        <div class="card stack" style="gap: 16px;">
+          <p style="font-size: 32px; font-weight: 700; color: var(--accent);">Cubic Splines</p>
+          <div class="plate-frame" style="flex: 0 0 430px;">
+            <img src="assets/cubic_spline.gif" alt="Animated cubic spline piecewise interpolation curve">
+          </div>
+          <p style="font-size: 26px; line-height: 1.4; color: var(--text);">
+            Connects piecewise cubic polynomials smoothly at every knot while keeping first and second derivatives continuous. Although visually smooth and free from global oscillation, splines still chase measurement noise and cannot produce one global growth exponent b.
+          </p>
+          <p style="font-size: 22px; color: var(--text); margin-top: auto;">
+            <a href="https://en.wikipedia.org/wiki/Spline_interpolation" target="_blank" rel="noopener" style="color: var(--text);">Wikipedia &middot; Cubic Splines</a>
+          </p>
+        </div>
+
+        <div class="card stack" style="gap: 16px;">
+          <p style="font-size: 32px; font-weight: 700; color: var(--accent);">Curve Fitting</p>
+          <div class="plate-frame" style="flex: 0 0 430px;">
+            <img src="assets/linearfit.gif" alt="Animated linear least squares curve fitting">
+          </div>
+          <p style="font-size: 26px; line-height: 1.4; color: var(--text);">
+            Finds one global model that minimizes total squared error across all 25 benchmark runs. Instead of forcing the curve through noisy outliers, it isolates the underlying asymptotic trend and directly recovers the power-law growth exponent b.
+          </p>
+          <p style="font-size: 22px; color: var(--text); margin-top: auto;">
+            I did it.
+          </p>
+        </div>
+      </div>
+      <aside class="notes">Contrast exact point-matching (interpolation and cubic splines) against global trend-finding (curve fitting). For noisy perf stat timings, curve fitting wins because we want one global growth exponent b.</aside>
+    </section>
+
+    <!-- SLIDE 3: OLS SQUARED ERROR & LOG-LINEARIZATION (enlarged borderless curve_fitting.gif) -->
+    <section class="slide" data-type="content" data-pad="tight" style="gap: 24px;">
+      <h2 style="font-size: 58px; color: var(--accent);">OLS Squared Error &amp; Log-Linearization</h2>
+
+      <div class="grid-2 fill" style="grid-template-columns: 0.95fr 1.25fr; gap: 36px; align-items: center;">
+        <ul style="font-size: 29px; line-height: 1.44; gap: 20px; color: var(--text);">
+          <li>A power-law timing model has the form y = a&middot;x<sup>b</sup>.</li>
+          <li>Taking base-10 logs converts it to a straight line: log<sub>10</sub>(y) = b&middot;log<sub>10</sub>(x) + log<sub>10</sub>(a).</li>
+          <li>Ordinary Least Squares minimizes the sum of squared vertical errors: S = &Sigma;(y<sub>i</sub> &minus; &ycirc;<sub>i</sub>)<sup>2</sup>.</li>
+          <li>Squaring prevents positive and negative errors from canceling out and penalizes large spikes.</li>
+          <li>The objective is smooth and yields a unique closed-form solution for slope and intercept.</li>
+          <li>In curvefit.py, X = log<sub>10</sub>(y) and Y = log<sub>10</sub>(x), giving log<sub>10</sub>(x) = A&middot;log<sub>10</sub>(y) + B.</li>
+          <li>From that line, the coefficient is a = 10<sup>B</sup> and the implied complexity exponent is b = 1/A.</li>
+        </ul>
+
+        <figure class="plate fill" style="justify-content: center; align-items: center; gap: 10px;">
+          <img src="assets/curve_fitting.gif" alt="Animated OLS line minimizing vertical squared residuals" style="width: 100%; height: 100%; max-height: 760px; object-fit: contain; display: block;">
+          <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
+            Ordinary Least Squares line minimizing squared vertical residuals.
+          </figcaption>
+        </figure>
+      </div>
+      <aside class="notes">Walk through each bullet point evenly. Taking base-10 logs transforms the nonlinear power curve into a straight line solved by OLS, recovering a = 10^B and b = 1/A.</aside>
+    </section>
+
+    <!-- SLIDE 4: BUBBLE SORT (2-SECOND DELAYED VIDEO PLAYBACK) -->
+    <section class="slide" id="slide-bubble" data-type="content" data-pad="tight" style="gap: 24px;">
+      <h2 style="font-size: 56px; color: var(--accent);">Bubble Sort</h2>
+
+      <div class="grid-2 fill" style="grid-template-columns: 1.5fr 1fr; gap: 44px; align-items: stretch;">
+        <div class="stack" style="gap: 12px;">
+          <div class="video-frame">
+            <video id="video-bubble" src="assets/bubble.mp4" poster="assets/bubble_poster.jpg" controls preload="metadata" playsinline></video>
+          </div>
+          <p style="font-size: 22px; color: var(--text);">Playback starts automatically after 2 seconds (press K to play or pause).</p>
+        </div>
+
+        <div class="stack" style="gap: 28px; justify-content: flex-start; padding-top: 8px;">
+          <p style="font-size: 28px; line-height: 1.42; color: var(--text);">Repeatedly compares adjacent elements and swaps whenever the left element is greater than the right. Each pass moves the largest unsorted value to the end.</p>
+          <table style="font-size: 26px; color: var(--text);">
+            <thead>
+              <tr><th style="color: var(--accent);">Metric</th><th style="color: var(--accent);">Complexity</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Worst / Average</td><td>O(n<sup>2</sup>)</td></tr>
+              <tr><td>Best (sorted)</td><td>O(n)</td></tr>
+              <tr><td>Space</td><td>O(1) in-place</td></tr>
+              <tr><td>Max Swaps</td><td>n(n&minus;1)/2</td></tr>
+              <tr><td>Expected b</td><td>&approx; 2.00</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size: 26px; line-height: 1.4; color: var(--text);">Heavy adjacent swap traffic makes Bubble Sort about 3.5&times; slower than Selection Sort at n = 49,000.</p>
+        </div>
+      </div>
+      <aside class="notes">Bubble Sort video starts after a 2-second delay when this slide opens. Worst and average time complexity are O(n^2) with up to O(n^2) swaps, so we expect b close to 2.0.</aside>
+    </section>
+
+    <!-- SLIDE 5: MERGE SORT (more content, positioned higher) -->
+    <section class="slide" data-type="content" data-pad="tight" style="gap: 24px;">
+      <h2 style="font-size: 56px; color: var(--accent);">Merge Sort</h2>
+
+      <div class="grid-2 fill" style="grid-template-columns: 1.05fr 1.45fr; gap: 40px; align-items: stretch;">
+        <div class="stack" style="gap: 20px; justify-content: flex-start;">
+          <ul style="font-size: 25px; line-height: 1.38; gap: 12px; color: var(--text);">
+            <li>Follows divide-and-conquer: splits the array into two equal halves until each subarray has size 1.</li>
+            <li>The recursion tree has depth log<sub>2</sub>(n), and each level merges all n elements in linear time.</li>
+            <li>Guarantees O(n log n) performance in worst, average, and best cases, avoiding quadratic blowups.</li>
+            <li>Preserves the relative order of equal keys (stable), ideal for multi-key sorting.</li>
+            <li>Requires an O(n) auxiliary buffer, trading extra memory for predictable speed.</li>
+          </ul>
+          <table style="font-size: 25px; color: var(--text);">
+            <thead>
+              <tr><th style="color: var(--accent);">Metric</th><th style="color: var(--accent);">Complexity</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Worst / Avg / Best</td><td>O(n log n)</td></tr>
+              <tr><td>Space</td><td>O(n) buffer</td></tr>
+              <tr><td>Stability</td><td>Stable</td></tr>
+              <tr><td>Expected b</td><td>&approx; 1.05 &ndash; 1.15</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size: 24px; line-height: 1.38; color: var(--text);">All 25 runs finish in 2.3 to 21.6 ms, fast enough that fixed operating system overhead affects the fitted slope.</p>
+        </div>
+
+        <div class="stack" style="gap: 12px;">
+          <div class="video-frame">
+            <video src="assets/merge.mp4" poster="assets/merge_poster.jpg" controls preload="metadata" playsinline></video>
+          </div>
+          <p style="font-size: 22px; color: var(--text);">Press K to play or pause.</p>
+        </div>
+      </div>
+      <aside class="notes">Play merge.mp4 briefly with K. Guaranteed O(n log n) makes all 25 runs complete in 2.3–21.6 ms.</aside>
+    </section>
+
+    <!-- SLIDE 6: SELECTION SORT (text left, video right, more points higher + table) -->
+    <section class="slide" data-type="content" data-pad="tight" style="gap: 24px;">
+      <h2 style="font-size: 56px; color: var(--accent);">Selection Sort</h2>
+
+      <div class="grid-2 fill" style="grid-template-columns: 1.05fr 1.45fr; gap: 40px; align-items: stretch;">
+        <div class="stack" style="gap: 20px; justify-content: flex-start;">
+          <ul style="font-size: 25px; line-height: 1.38; gap: 12px; color: var(--text);">
+            <li>Maintains a sorted prefix on the left and scans the remaining unsorted suffix to find the minimum element.</li>
+            <li>Performs exactly one swap per outer pass (at most n&minus;1 swaps total), minimizing memory writes.</li>
+            <li>Always scans the full unsorted suffix regardless of input order, so best, average, and worst cases are all O(n<sup>2</sup>).</li>
+            <li>In-place with O(1) extra space, though standard swapping makes it unstable for equal keys.</li>
+            <li>Shares Bubble Sort's quadratic growth but runs much faster in practice due to far fewer swaps.</li>
+          </ul>
+          <table style="font-size: 25px; color: var(--text);">
+            <thead>
+              <tr><th style="color: var(--accent);">Metric</th><th style="color: var(--accent);">Complexity</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Worst / Avg / Best</td><td>O(n<sup>2</sup>)</td></tr>
+              <tr><td>Swaps</td><td>O(n) &mdash; at most n&minus;1</td></tr>
+              <tr><td>Space</td><td>O(1) in-place</td></tr>
+              <tr><td>Stability</td><td>Unstable</td></tr>
+              <tr><td>Expected b</td><td>&approx; 2.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="stack" style="gap: 12px;">
+          <div class="video-frame">
+            <video src="assets/selection.mp4" poster="assets/selection_poster.jpg" controls preload="metadata" playsinline></video>
+          </div>
+          <p style="font-size: 22px; color: var(--text);">Press K to play or pause.</p>
+        </div>
+      </div>
+      <aside class="notes">Selection Sort shares Bubble Sort's O(n^2) comparisons, but limits swaps to O(n), reducing raw runtime at n = 49,000.</aside>
+    </section>
+
+    <!-- SLIDE 7: AUTOMATED PIPELINE (more content, positioned higher) -->
+    <section class="slide" data-type="content" data-pad="tight" style="gap: 24px;">
+      <h2 style="font-size: 56px; color: var(--accent);">Automated Benchmarking &amp; Analysis Pipeline</h2>
+
+      <div class="grid-2 fill" style="grid-template-columns: 1.2fr 0.8fr; gap: 40px; align-items: stretch;">
+        <ul style="font-size: 27px; line-height: 1.44; gap: 22px; justify-content: flex-start; padding-top: 8px; color: var(--text);">
+          <li>Stage 1 (creator_random.py): Generates 25 random integer datasets from n = 1,000 to n = 49,000 in steps of 2,000 saved as random&lt;n&gt;.txt.</li>
+          <li>Consistent input files ensure Bubble, Merge, and Selection Sort are benchmarked on identical unsorted arrays for fair comparison.</li>
+          <li>Stage 2 (benchmark_ubn.sh): Executes each compiled binary under Linux perf stat using REPEATS = 5 to smooth out scheduling jitter.</li>
+          <li>Measures CPU task-clock time (ms) rather than wall-clock time so background sleep and unrelated processes do not distort timings.</li>
+          <li>Writes averaged results directly into result_bubble.csv, result_merge.csv, and result_selection.csv.</li>
+          <li>Stage 3 (curvefit.py): Skips invalid non-positive rows, transforms X = log<sub>10</sub>(y) and Y = log<sub>10</sub>(x), and fits log<sub>10</sub>(x) = A&middot;log<sub>10</sub>(y) + B.</li>
+          <li>Computes coefficient a = 10<sup>B</sup>, implied complexity exponent b = 1/A, and saves both normal-scale and log-log plots automatically.</li>
+        </ul>
+
+        <figure class="plate fill" style="justify-content: flex-start;">
+          <div class="plate-frame">
+            <img src="assets/pipeline.png" alt="End-to-end automated benchmarking and curve fitting pipeline">
+          </div>
+          <figcaption style="font-size: 22px; color: var(--text); text-align: center;">End-to-end automated pipeline diagram.</figcaption>
+        </figure>
+      </div>
+      <aside class="notes">Walk through all three automated stages and note the axis convention in curvefit.py: X = log10(y), Y = log10(x), so b = 1 / A.</aside>
+    </section>
+
+    <!-- SLIDE 8: NORMAL-SCALE POWER CURVES (edge-to-edge width, pushed up, normal points, no footer) -->
+    <section class="slide" data-type="content" data-pad="none" style="padding: 20px 10px 18px; gap: 16px; justify-content: flex-start;">
+      <h2 style="font-size: 50px; color: var(--accent); padding: 0 18px;">Output Analysis &mdash; Normal-Scale Power Curves</h2>
+
+      <div class="grid-3" style="gap: 8px; align-items: start; width: 100%;">
+        <figure class="plate" style="gap: 10px;">
+          <img src="assets/result_bubble_normal.png" alt="Bubble Sort normal-scale power curve fit" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
+            Bubble Sort &middot; x = 642.27 &middot; y<sup>0.4925</sup> &middot; b = 2.030
+          </figcaption>
+        </figure>
+
+        <figure class="plate" style="gap: 10px;">
+          <img src="assets/result_merge_normal.png" alt="Merge Sort normal-scale power curve fit" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
+            Merge Sort &middot; x = 765.44 &middot; y<sup>1.3988</sup> &middot; b = 0.715
+          </figcaption>
+        </figure>
+
+        <figure class="plate" style="gap: 10px;">
+          <img src="assets/result_selection_normal.png" alt="Selection Sort normal-scale power curve fit" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
+            Selection Sort &middot; x = 682.39 &middot; y<sup>0.5671</sup> &middot; b = 1.763
+          </figcaption>
+        </figure>
+      </div>
+
+      <ul style="font-size: 26px; line-height: 1.42; gap: 14px; padding: 12px 36px 0 64px; color: var(--text);">
+        <li>Bubble Sort rises steeply from 5.1 ms to 6,952.0 ms across n = 1,000&ndash;49,000, matching theoretical O(n<sup>2</sup>) growth (b = 2.030).</li>
+        <li>Selection Sort follows the same quadratic trend (4.6&ndash;2,002.7 ms, b = 1.763) but runs 3.5&times; faster at n = 49,000 because it performs only O(n) swaps.</li>
+        <li>Merge Sort stays nearly flat at 2.3&ndash;21.6 ms (~370&times; faster than Bubble Sort at n = 49,000), so small OS jitter is more visible in its curve.</li>
+        <li>All three curves fit raw Linux perf stat task-clock timings (REPEATS = 5) using a = 10<sup>B</sup> and implied exponent b = 1/A.</li>
+      </ul>
+      <aside class="notes">Show the raw linear-scale power curves filling the full width, pushed up cleanly with normal bullet points below and no footer.</aside>
+    </section>
+
+    <!-- SLIDE 9: LOG-LOG LINEARIZED GRAPHS (edge-to-edge width, pushed up, normal points, no footer) -->
+    <section class="slide" data-type="content" data-pad="none" style="padding: 20px 10px 18px; gap: 16px; justify-content: flex-start;">
+      <h2 style="font-size: 50px; color: var(--accent); padding: 0 18px;">Output Analysis &mdash; Log-Log Linearized Graphs</h2>
+
+      <div class="grid-3" style="gap: 8px; align-items: start; width: 100%;">
+        <figure class="plate" style="gap: 10px;">
+          <img src="assets/result_bubble_log.png" alt="Bubble Sort log-log linear regression" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
+            Bubble &middot; log<sub>10</sub>(x) = 0.4925&middot;log<sub>10</sub>(y) + 2.8077
+          </figcaption>
+        </figure>
+
+        <figure class="plate" style="gap: 10px;">
+          <img src="assets/result_merge_log.png" alt="Merge Sort log-log linear regression" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
+            Merge &middot; log<sub>10</sub>(x) = 1.3988&middot;log<sub>10</sub>(y) + 2.8839
+          </figcaption>
+        </figure>
+
+        <figure class="plate" style="gap: 10px;">
+          <img src="assets/result_selection_log.png" alt="Selection Sort log-log linear regression" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
+            Selection &middot; log<sub>10</sub>(x) = 0.5671&middot;log<sub>10</sub>(y) + 2.8340
+          </figcaption>
+        </figure>
+      </div>
+
+      <ul style="font-size: 26px; line-height: 1.42; gap: 14px; padding: 12px 36px 0 64px; color: var(--text);">
+        <li>Because curvefit.py regresses log<sub>10</sub>(x) on log<sub>10</sub>(y), a smaller slope A corresponds to a larger complexity exponent b = 1/A.</li>
+        <li>Bubble Sort forms a very tight straight line (R<sup>2</sup> = 0.9890, A = 0.4925, b = 2.030), confirming strong quadratic scaling.</li>
+        <li>Selection Sort also shows a strong linear fit in log-log space (R<sup>2</sup> = 0.9812, A = 0.5671, b = 1.763).</li>
+        <li>Merge Sort's short 2.3&ndash;21.6 ms timings include ~2 ms of fixed startup and I/O overhead, compressing b to 0.715 and lowering R<sup>2</sup> to 0.8412.</li>
+      </ul>
+      <aside class="notes">Explain why inverted axes produce b = 1/A and why Merge Sort shows lower R^2 and compressed b.</aside>
+    </section>
+
+    <!-- SLIDE 10: CONCLUSION & KEY TAKEAWAYS -->
+    <section class="slide" data-type="content" data-pad="tight" style="gap: 32px;">
+      <h2 style="font-size: 56px; color: var(--accent);">Conclusion &amp; Key Takeaways</h2>
+
+      <table style="font-size: 28px; color: var(--text);">
+        <thead>
+          <tr>
+            <th style="color: var(--accent);">Algorithm</th>
+            <th style="color: var(--accent);">Slope A</th>
+            <th style="color: var(--accent);">Intercept B</th>
+            <th style="color: var(--accent);">Coeff a = 10<sup>B</sup></th>
+            <th style="color: var(--accent);">Implied b = 1/A</th>
+            <th style="color: var(--accent);">R<sup>2</sup></th>
+            <th style="color: var(--accent);">Theory Match</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Bubble Sort</td>
+            <td class="mono">0.4925</td>
+            <td class="mono">2.8077</td>
+            <td class="mono">642.27</td>
+            <td class="mono">2.030</td>
+            <td class="mono">0.9890</td>
+            <td>O(n<sup>2</sup>) &mdash; Exact</td>
+          </tr>
+          <tr>
+            <td>Selection Sort</td>
+            <td class="mono">0.5671</td>
+            <td class="mono">2.8340</td>
+            <td class="mono">682.39</td>
+            <td class="mono">1.763</td>
+            <td class="mono">0.9812</td>
+            <td>O(n<sup>2</sup>) &mdash; Close</td>
+          </tr>
+          <tr>
+            <td>Merge Sort</td>
+            <td class="mono">1.3988</td>
+            <td class="mono">2.8839</td>
+            <td class="mono">765.44</td>
+            <td class="mono">0.715</td>
+            <td class="mono">0.8412</td>
+            <td>O(n log n) &mdash; Noise-bound</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ul style="font-size: 29px; line-height: 1.48; gap: 22px; color: var(--text);">
+        <li>Log-linear OLS recovers quadratic growth cleanly when timings span orders of magnitude (Bubble b = 2.030, Selection b = 1.763, both R<sup>2</sup> &gt; 0.98).</li>
+        <li>Bubble Sort and Selection Sort share O(n<sup>2</sup>) growth, yet Selection Sort performs only O(n) swaps and runs 3.5&times; faster at n = 49,000.</li>
+        <li>Merge Sort completes in 2.3 &ndash; 21.6 ms, where roughly 2 ms of fixed perf stat startup and I/O overhead compresses b to 0.715.</li>
+        <li>Increasing input sizes beyond n = 10<sup>5</sup> is needed to isolate true O(n log n) scaling from measurement noise.</li>
+      </ul>
+      <aside class="notes">Summarize the verified regression table evenly and explain the ~2 ms startup overhead on Merge Sort.</aside>
+    </section>
+
+    <!-- SLIDE 11: POSSIBLE IMPROVEMENTS & CLOSING -->
+    <section class="slide" data-type="end" data-align="left" data-valign="top" data-pad="tight" style="gap: 32px; text-align: left; align-items: stretch;">
+      <h2 style="font-size: 56px; color: var(--accent);">Possible Improvements</h2>
+
+      <div class="grid-2 fill" style="grid-template-columns: 1.25fr 0.75fr; gap: 60px; align-items: start; padding-top: 12px;">
+        <ul style="font-size: 30px; line-height: 1.48; gap: 28px; color: var(--text); justify-content: flex-start;">
+          <li>Regress log<sub>10</sub>(T) directly against log<sub>10</sub>(n) so the plotted slope equals the growth exponent b directly.</li>
+          <li>Annotate every generated plot with R<sup>2</sup>, residual plots, and the implied exponent b = 1/A.</li>
+          <li>Extend benchmarks to Quick Sort, Heap Sort, and Insertion Sort across sorted, reverse-sorted, and nearly sorted inputs.</li>
+          <li>Increase REPEATS to 20 or more, display median and IQR error bars, and test n = 10<sup>5</sup> to 10<sup>6</sup> for fast sorts.</li>
+        </ul>
+
+        <div class="stack" style="gap: 20px; border-left: 1px solid var(--rule); padding-left: 52px; justify-content: center;">
+          <p style="font-size: 168px; font-weight: 800; line-height: 0.9; letter-spacing: -0.04em; color: var(--accent);">Q&amp;A</p>
+          <p style="font-size: 30px; color: var(--text);">Thank you. Open for questions.</p>
+          <p style="font-size: 26px; color: var(--text); border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 12px;">
+            Dibya &middot; USN: 1at25i026 &middot; DSA-3
+          </p>
+        </div>
+      </div>
+      <aside class="notes">Outline the four practical improvements and open the floor for questions.</aside>
+    </section>
+
+  </div>
+</main>
+
+<!-- Classic scripts only: zero ES modules, zero CDN -->
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/pdf.worker.min.js"></script>
+<script src="engine/core.js"></script>
+<script src="engine/stage.js"></script>
+<script src="engine/nav.js"></script>
+<script src="engine/media.js"></script>
+<script src="engine/pdf.js"></script>
+<script src="engine/presenter.js"></script>
+<script src="engine/print.js"></script>
+<script src="engine/boot.js"></script>
+<script>
+/* Slide 4: delay Bubble Sort video playback by exactly 2 seconds when slide becomes active */
+(function () {
+  'use strict';
+  var slide = document.getElementById('slide-bubble');
+  var video = document.getElementById('video-bubble');
+  if (!slide || !video) return;
+  var delayTimer = null;
+
+  function schedule() {
+    if (delayTimer) {
+      window.clearTimeout(delayTimer);
+      delayTimer = null;
+    }
+    if (slide.classList.contains('active') && window.location.hash !== '#presenter') {
+      delayTimer = window.setTimeout(function () {
+        if (slide.classList.contains('active')) {
+          video.muted = true;
+          var p = video.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      }, 2000);
+    }
+  }
+
+  var observer = new MutationObserver(schedule);
+  observer.observe(slide, { attributes: true, attributeFilter: ['class'] });
+  schedule();
+})();
+</script>
 </body>
 </html>
