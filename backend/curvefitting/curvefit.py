@@ -1,8 +1,11 @@
 
+import argparse
 import csv
 import math
 import os
 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -12,9 +15,12 @@ import numpy as np
 # --------------------------------
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-RESULTS_DIR = os.path.join(BASE_DIR, "results")
-DIAGRAMS_DIR = os.path.join(BASE_DIR, "diagrams")
+parser = argparse.ArgumentParser()
+parser.add_argument("--results-dir", required=True)
+parser.add_argument("--diagrams-dir", required=True)
+args = parser.parse_args()
+RESULTS_DIR = os.path.abspath(args.results_dir)
+DIAGRAMS_DIR = os.path.abspath(args.diagrams_dir)
 
 # Create diagrams folder if it doesn't exist
 os.makedirs(DIAGRAMS_DIR, exist_ok=True)
