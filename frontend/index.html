@@ -47,7 +47,7 @@
         <div class="card stack" style="gap: 16px;">
           <p style="font-size: 32px; font-weight: 700; color: var(--accent);">Interpolation</p>
           <div class="plate-frame" style="flex: 0 0 430px;">
-            <img src="assets/interpolation.gif" alt="Animated polynomial interpolation passing through every point">
+            <img src="../backend/diagrams//interpolation.gif" alt="Animated polynomial interpolation passing through every point">
           </div>
           <p style="font-size: 26px; line-height: 1.4; color: var(--text);">
             Forces a single function through every sampled data point with zero residual error. It works well for exact, noise-free tables, but high-degree polynomials oscillate sharply between points and overfit random operating system jitter inside timing benchmarks.
@@ -60,7 +60,7 @@
         <div class="card stack" style="gap: 16px;">
           <p style="font-size: 32px; font-weight: 700; color: var(--accent);">Cubic Splines</p>
           <div class="plate-frame" style="flex: 0 0 430px;">
-            <img src="assets/cubic_spline.gif" alt="Animated cubic spline piecewise interpolation curve">
+            <img src="../backend/diagrams//cubic_spline.gif" alt="Animated cubic spline piecewise interpolation curve">
           </div>
           <p style="font-size: 26px; line-height: 1.4; color: var(--text);">
             Connects piecewise cubic polynomials smoothly at every knot while keeping first and second derivatives continuous. Although visually smooth and free from global oscillation, splines still chase measurement noise and cannot produce one global growth exponent b.
@@ -73,7 +73,7 @@
         <div class="card stack" style="gap: 16px;">
           <p style="font-size: 32px; font-weight: 700; color: var(--accent);">Curve Fitting</p>
           <div class="plate-frame" style="flex: 0 0 430px;">
-            <img src="assets/linearfit.gif" alt="Animated linear least squares curve fitting">
+            <img src="../backend/diagrams//linearfit.gif" alt="Animated linear least squares curve fitting">
           </div>
           <p style="font-size: 26px; line-height: 1.4; color: var(--text);">
             Finds one global model that minimizes total squared error across all 25 benchmark runs. Instead of forcing the curve through noisy outliers, it isolates the underlying asymptotic trend and directly recovers the power-law growth exponent b.
@@ -102,7 +102,7 @@
         </ul>
 
         <figure class="plate fill" style="justify-content: center; align-items: center; gap: 10px;">
-          <img src="assets/curve_fitting.gif" alt="Animated OLS line minimizing vertical squared residuals" style="width: 100%; height: 100%; max-height: 760px; object-fit: contain; display: block;">
+          <img src="../backend/diagrams//curve_fitting.gif" alt="Animated OLS line minimizing vertical squared residuals" style="width: 100%; height: 100%; max-height: 760px; object-fit: contain; display: block;">
           <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
             Ordinary Least Squares line minimizing squared vertical residuals.
           </figcaption>
@@ -118,7 +118,7 @@
       <div class="grid-2 fill" style="grid-template-columns: 1.5fr 1fr; gap: 44px; align-items: stretch;">
         <div class="stack" style="gap: 12px;">
           <div class="video-frame">
-            <video id="video-bubble" src="assets/bubble.mp4" poster="assets/bubble_poster.jpg" controls preload="metadata" playsinline></video>
+            <video id="video-bubble" src="../backend/diagrams//bubble.mp4" poster="../backend/diagrams//bubble_poster.jpg" controls preload="metadata" playsinline></video>
           </div>
           <p style="font-size: 22px; color: var(--text);">Playback starts automatically after 2 seconds (press K to play or pause).</p>
         </div>
@@ -172,7 +172,7 @@
 
         <div class="stack" style="gap: 12px;">
           <div class="video-frame">
-            <video src="assets/merge.mp4" poster="assets/merge_poster.jpg" controls preload="metadata" playsinline></video>
+            <video src="../backend/diagrams//merge.mp4" poster="../backend/diagrams//merge_poster.jpg" controls preload="metadata" playsinline></video>
           </div>
           <p style="font-size: 22px; color: var(--text);">Press K to play or pause.</p>
         </div>
@@ -209,7 +209,7 @@
 
         <div class="stack" style="gap: 12px;">
           <div class="video-frame">
-            <video src="assets/selection.mp4" poster="assets/selection_poster.jpg" controls preload="metadata" playsinline></video>
+            <video src="../backend/diagrams//selection.mp4" poster="../backend/diagrams//selection_poster.jpg" controls preload="metadata" playsinline></video>
           </div>
           <p style="font-size: 22px; color: var(--text);">Press K to play or pause.</p>
         </div>
@@ -234,7 +234,7 @@
 
         <figure class="plate fill" style="justify-content: flex-start;">
           <div class="plate-frame">
-            <img src="assets/pipeline.png" alt="End-to-end automated benchmarking and curve fitting pipeline">
+            <img src="../backend/diagrams//pipeline.png" alt="End-to-end automated benchmarking and curve fitting pipeline">
           </div>
           <figcaption style="font-size: 22px; color: var(--text); text-align: center;">End-to-end automated pipeline diagram.</figcaption>
         </figure>
@@ -248,21 +248,21 @@
 
       <div class="grid-3" style="gap: 8px; align-items: start; width: 100%;">
         <figure class="plate" style="gap: 10px;">
-          <img src="assets/result_bubble_normal.png" alt="Bubble Sort normal-scale power curve fit" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <img src="../backend/diagrams//result_bubble_normal.png" alt="Bubble Sort normal-scale power curve fit" style="width: 100%; height: auto; display: block; object-fit: contain;">
           <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
             Bubble Sort &middot; x = 642.27 &middot; y<sup>0.4925</sup> &middot; b = 2.030
           </figcaption>
         </figure>
 
         <figure class="plate" style="gap: 10px;">
-          <img src="assets/result_merge_normal.png" alt="Merge Sort normal-scale power curve fit" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <img src="../backend/diagrams//result_merge_normal.png" alt="Merge Sort normal-scale power curve fit" style="width: 100%; height: auto; display: block; object-fit: contain;">
           <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
             Merge Sort &middot; x = 765.44 &middot; y<sup>1.3988</sup> &middot; b = 0.715
           </figcaption>
         </figure>
 
         <figure class="plate" style="gap: 10px;">
-          <img src="assets/result_selection_normal.png" alt="Selection Sort normal-scale power curve fit" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <img src="../backend/diagrams//result_selection_normal.png" alt="Selection Sort normal-scale power curve fit" style="width: 100%; height: auto; display: block; object-fit: contain;">
           <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
             Selection Sort &middot; x = 682.39 &middot; y<sup>0.5671</sup> &middot; b = 1.763
           </figcaption>
@@ -284,21 +284,21 @@
 
       <div class="grid-3" style="gap: 8px; align-items: start; width: 100%;">
         <figure class="plate" style="gap: 10px;">
-          <img src="assets/result_bubble_log.png" alt="Bubble Sort log-log linear regression" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <img src="../backend/diagrams//result_bubble_log.png" alt="Bubble Sort log-log linear regression" style="width: 100%; height: auto; display: block; object-fit: contain;">
           <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
             Bubble &middot; log<sub>10</sub>(x) = 0.4925&middot;log<sub>10</sub>(y) + 2.8077
           </figcaption>
         </figure>
 
         <figure class="plate" style="gap: 10px;">
-          <img src="assets/result_merge_log.png" alt="Merge Sort log-log linear regression" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <img src="../backend/diagrams//result_merge_log.png" alt="Merge Sort log-log linear regression" style="width: 100%; height: auto; display: block; object-fit: contain;">
           <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
             Merge &middot; log<sub>10</sub>(x) = 1.3988&middot;log<sub>10</sub>(y) + 2.8839
           </figcaption>
         </figure>
 
         <figure class="plate" style="gap: 10px;">
-          <img src="assets/result_selection_log.png" alt="Selection Sort log-log linear regression" style="width: 100%; height: auto; display: block; object-fit: contain;">
+          <img src="../backend/diagrams//result_selection_log.png" alt="Selection Sort log-log linear regression" style="width: 100%; height: auto; display: block; object-fit: contain;">
           <figcaption style="font-size: 22px; color: var(--text); text-align: center;">
             Selection &middot; log<sub>10</sub>(x) = 0.5671&middot;log<sub>10</sub>(y) + 2.8340
           </figcaption>
@@ -371,7 +371,7 @@
     </section>
 
     <!-- SLIDE 11: POSSIBLE IMPROVEMENTS & CLOSING -->
-    <section class="slide" data-type="end" data-align="left" data-valign="top" data-pad="tight" style="gap: 32px; text-align: left; align-items: stretch;">
+    <!-- <section class="slide" data-type="end" data-align="left" data-valign="top" data-pad="tight" style="gap: 32px; text-align: left; align-items: stretch;">
       <h2 style="font-size: 56px; color: var(--accent);">Possible Improvements</h2>
 
       <div class="grid-2 fill" style="grid-template-columns: 1.25fr 0.75fr; gap: 60px; align-items: start; padding-top: 12px;">
@@ -391,7 +391,7 @@
         </div>
       </div>
       <aside class="notes">Outline the four practical improvements and open the floor for questions.</aside>
-    </section>
+    </section> -->
 
   </div>
 </main>
